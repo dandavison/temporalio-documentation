@@ -12,7 +12,7 @@ A Temporal Application is the code you write, comprised of [Workflow Definitions
 Developers create Temporal Applications using an [official Temporal SDK](/dev-guide/official-sdks).
 
 Consider that the Workflow Definition code can be executed repeatedly.
-The Temporal Platform can concurrently support millions to billions of Workflow Executions, each of which representing an invoked Workflow Definition.
+The Temporal Platform can concurrently support millions to billions of Workflow Executions, each representing an invoked Workflow Definition.
 
 Additionally, a Temporal Workflow Execution is both resumable and recoverable, and it can react to external events.
 

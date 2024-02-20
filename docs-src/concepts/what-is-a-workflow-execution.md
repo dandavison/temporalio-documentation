@@ -60,7 +60,7 @@ If a failure occurs, the Workflow Execution picks up where the last recorded eve
 A Workflow Execution does two things:
 
 1. Issue [Commands](/concepts/what-is-a-command).
-2. Wait on an Awaitables (often called Futures).
+2. Wait on Awaitables (often called Futures, or Promises).
 
 ![Command generation and waiting](/diagrams/workflow-execution-progession-simple.svg)
 

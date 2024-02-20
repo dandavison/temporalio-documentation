@@ -1,6 +1,6 @@
 ---
 id: workflow-logic-requirements
-title: How develop Workflow logic
+title: How to develop Workflow logic
 description: Workflow logic is constrained by deterministic execution requirements.
 sidebar_label: Workflow logic requirements
 tags:
