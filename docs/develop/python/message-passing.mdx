@@ -29,8 +29,8 @@ tags:
 
 This page shows how to do the following:
 
-- [Develop with Signals](#signals)
 - [Develop with Queries](#queries)
+- [Develop with Signals](#signals)
 - [Develop with Updates](#updates)
 - [Dynamic Handler](#dynamic-handler)
 
@@ -114,6 +114,86 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
+
+## Queries {#queries}
+
+A [Query](/encyclopedia/workflow-message-passing#sending-queries) is a synchronous operation that is used to get the state of a Workflow Execution.
+
+### How to define a Query {#define-query}
+
+A Query has a name and can have arguments.
+
+- The name, also called a Query type, is a string.
+- The arguments must be [serializable](/dataconversion).
+
+To define a Query, set the Query decorator [`@workflow.query`](https://python.temporal.io/temporalio.workflow.html#query) on the Query function inside your Workflow.
+
+**Customize names**
+
+You can have a name parameter to customize the Query's name, otherwise it defaults to the name of the Query method.
+
+:::note
+
+You can either set the `name` or the `dynamic` parameter in a Query's decorator, but not both.
+
+:::
+
+<div class="copycode-notice-container">
+  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/query_your_workflow/wf_query_dacx.py">
+    View the source code in the context of the rest of the application code.
+  </a>{' '}
+
+</div>
+
+```python
+# ...
+    @workflow.query
+    def greeting(self) -> str:
+        return self._greeting
+```
+
+### Handle a Query {#handle-query}
+
+**How to handle a Query**
+
+Queries are handled by your Workflow.
+
+Don’t include any logic that causes [Command](/workflows#command) generation within a Query handler (such as executing Activities).
+Including such logic causes unexpected behavior.
+
+To send a Query to the Workflow, use the [`query`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#query) method from the [`WorkflowHandle`](https://python.temporal.io/temporalio.client.WorkflowHandle.html) class.
+
+<div class="copycode-notice-container">
+  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/query_your_workflow/query_dacx.py">
+    View the source code in the context of the rest of the application code.
+  </a>{' '}
+
+</div>
+
+```python
+# ...
+    result = await handle.query(GreetingWorkflow.greeting)
+```
+
+### Send a Query {#send-query}
+
+**How to send a Query**
+
+Queries are sent from a Temporal Client.
+
+To send a Query to a Workflow Execution from Client code, use the `query()` method on the Workflow handle.
+
+<div class="copycode-notice-container">
+  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/query_your_workflow/query_dacx.py">
+    View the source code in the context of the rest of the application code.
+  </a>{' '}
+
+</div>
+
+```python
+# ...
+    result = await handle.query(GreetingWorkflow.greeting)
+```
 
 ## Signals {#signals}
 
@@ -304,85 +384,6 @@ async def main():
 
 
 
-## Queries {#queries}
-
-A [Query](/encyclopedia/workflow-message-passing#sending-queries) is a synchronous operation that is used to get the state of a Workflow Execution.
-
-### How to define a Query {#define-query}
-
-A Query has a name and can have arguments.
-
-- The name, also called a Query type, is a string.
-- The arguments must be [serializable](/dataconversion).
-
-To define a Query, set the Query decorator [`@workflow.query`](https://python.temporal.io/temporalio.workflow.html#query) on the Query function inside your Workflow.
-
-**Customize names**
-
-You can have a name parameter to customize the Query's name, otherwise it defaults to the name of the Query method.
-
-:::note
-
-You can either set the `name` or the `dynamic` parameter in a Query's decorator, but not both.
-
-:::
-
-<div class="copycode-notice-container">
-  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/query_your_workflow/wf_query_dacx.py">
-    View the source code in the context of the rest of the application code.
-  </a>{' '}
-
-</div>
-
-```python
-# ...
-    @workflow.query
-    def greeting(self) -> str:
-        return self._greeting
-```
-
-### Handle a Query {#handle-query}
-
-**How to handle a Query**
-
-Queries are handled by your Workflow.
-
-Don’t include any logic that causes [Command](/workflows#command) generation within a Query handler (such as executing Activities).
-Including such logic causes unexpected behavior.
-
-To send a Query to the Workflow, use the [`query`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#query) method from the [`WorkflowHandle`](https://python.temporal.io/temporalio.client.WorkflowHandle.html) class.
-
-<div class="copycode-notice-container">
-  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/query_your_workflow/query_dacx.py">
-    View the source code in the context of the rest of the application code.
-  </a>{' '}
-
-</div>
-
-```python
-# ...
-    result = await handle.query(GreetingWorkflow.greeting)
-```
-
-### Send a Query {#send-query}
-
-**How to send a Query**
-
-Queries are sent from a Temporal Client.
-
-To send a Query to a Workflow Execution from Client code, use the `query()` method on the Workflow handle.
-
-<div class="copycode-notice-container">
-  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/query_your_workflow/query_dacx.py">
-    View the source code in the context of the rest of the application code.
-  </a>{' '}
-
-</div>
-
-```python
-# ...
-    result = await handle.query(GreetingWorkflow.greeting)
-```
 
 ## Developing with Updates {#updates}
 
