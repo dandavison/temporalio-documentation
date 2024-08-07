@@ -111,6 +111,13 @@ class GreetingWorkflow:
 While multiple arguments are supported, it's recommended to use a single dataclass argument to which fields can be added as needed.
 `IntEnum` and `StrEnum` can be used (plain `Enum` is not serializable).
 
+- To get the Workflow handle, you can use any of the following options.
+  - Use the [get_workflow_handle()](https://python.temporal.io/temporalio.client.Client.html#get_workflow_handle) method.
+  - Use the [get_workflow_handle_for()](https://python.temporal.io/temporalio.client.Client.html#get_workflow_handle_for) method to get a type-safe Workflow handle by its Workflow Id.
+  - Use the [start_workflow()](https://python.temporal.io/temporalio.client.Client.html#start_workflow) to start a Workflow and return its handle.
+
+- The handler method signature defines the argument type and return type that a client will use when sending an Update.
+- It is possible to use multiple arguments, but this is not recommended: instead use a single dataclass argument in which fields can be added/removed as needed.
 
 
 ## Queries {#queries}
@@ -119,15 +126,20 @@ A [Query](/encyclopedia/workflow-message-passing#sending-queries) is a synchrono
 
 ### Writing a Query handler
 
-Here's the Query handler from the example:
+Here's a Query handler from the example:
 ```python
+@workflow.defn
+class GreetingWorkflow:
+    ...
     @workflow.query
-    def get_language(self) -> Language:
-        return self.language
+    def get_languages(self, input: GetLanguagesInput) -> list[Language]:
+        if input.supported_only:
+            return [lang for lang in Language if lang in self.greetings]
+        else:
+            return list(Language)
 ```
-
-Notice that:
-- The [`@workflow.query`](https://python.temporal.io/temporalio.workflow.html#query) decorator takes arguments; see the [reference docs](https://python.temporal.io/temporalio.workflow.html#query).
+Notes:
+- The [`@workflow.query`](https://python.temporal.io/temporalio.workflow.html#query) decorator can take arguments; see the [reference docs](https://python.temporal.io/temporalio.workflow.html#query).
 - A Query handler is a plain `def`, not an `async def`: you can't do async operations such as executing an Activity in a Query handler.
 
 
@@ -136,12 +148,18 @@ Notice that:
 To send a Query to a Workflow Execution from Client code, use the `query()` method on the Workflow handle, e.g.
 
 ```python
+client = await Client.connect("localhost:7233")
+wf_handle = await client.start_workflow(
+    GreetingWorkflow.run, id="greeting-workflow-1234", task_queue="my-task-queue"
+)
 supported_languages = await wf_handle.query(
     GreetingWorkflow.get_languages, GetLanguagesInput(supported_only=True)
 )
 ```
+Notes:
+- Sending a Query does not add any events to the Workflow's Event History.
+- You can send a Query to a Workflow Execution that has closed.
 
-You can send a Query to a Workflow Execution that has closed.
 
 
 ## Signals {#signals}
@@ -153,129 +171,44 @@ It can only deliver data to a Workflow Execution that has not already closed.
 A Signal can be sent to a Workflow Execution from a Temporal Client or from another Workflow Execution.
 Here's the Signal handler from the example:
 ```python
+@workflow.defn
+class GreetingWorkflow:
+    ...
     @workflow.signal
     def approve(self, input: ApproveInput) -> None:
         self.approved_for_release = True
         self.approver_name = input.name
 ```
-Notice that:
-- You use the [`@workflow.signal`](https://python.temporal.io/temporalio.workflow.html#signal) decorator to define a Signal handler method.
-- The handler arguments must be serializable, and it's recommended to use a single dataclass argument to which fields can be added as needed.
-- The handler should not return a value: any returned value will be ignored.
+Notes:
+- The [`@workflow.signal`](https://python.temporal.io/temporalio.workflow.html#signal) decorator can take arguments; see the [reference docs](https://python.temporal.io/temporalio.workflow.html#signal).
+- The handler should not return a value: it will be ignored (remember: the sender of a signal gets a response from the server, without waiting for the workflow to receive the signal).
 
 
-Non-dynamic methods can only have positional arguments.
 
-**How to customize names**
+### Send a Signal {#send-signal-from-client}
 
-You can have a name parameter to customize the Signal's name, otherwise it defaults to the name of the Signal method.
-
-<div class="copycode-notice-container">
-  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/signal_your_workflow/wf_signal_dacx.py">
-    View the source code
-  </a>
-  in the context of the rest of the application code.
-</div>
-
-```python
-from temporalio import workflow
-# ...
-    @workflow.signal
-    async def submit_greeting(self, name: str) -> None:
-        await self._pending_greetings.put(name)
-
-    @workflow.signal
-    def exit(self) -> None:
-# ...
-    @workflow.signal(name="Custom Signal Name")
-    async def custom_signal(self, name: str) -> None:
-        await self._pending_greetings.put(name)
-```
-
-### Handle Signal {#handle-signal}
-
-**How to handle a Signal using the Python SDK.**
-
-Workflows listen for Signals by the Signal's name.
-
-Signal handlers are functions defined in the Workflow that listen for incoming Signals of a given type.
-These handlers define how a Workflow should react when it receives a specific type of Signal.
-
-To send a Signal to the Workflow, use the [signal](https://python.temporal.io/temporalio.client.WorkflowHandle.html#signal) method from the [WorkflowHandle](https://python.temporal.io/temporalio.client.WorkflowHandle.html) class.
-
-<div class="copycode-notice-container">
-  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/signal_your_workflow/signal_dacx.py">
-    View the source code in the context of the rest of the application code.
-  </a>
-
-</div>
-
-```python
-from temporalio.client import Client
-# ...
-# ...
-    await handle.signal(GreetingWorkflow.submit_greeting, "User 1")
-```
-
-### Send a Signal from a Temporal Client {#send-signal-from-client}
-
-**How to send a Signal from a Temporal Client using the Python SDK.**
-
-When a Signal is sent successfully from the Temporal Client, the [WorkflowExecutionSignaled](/references/events#workflowexecutionsignaled) Event appears in the Event History of the Workflow that receives the Signal.
 
 To send a Signal from the Client, use the [signal()](https://python.temporal.io/temporalio.client.WorkflowHandle.html#signal) function on the Workflow handle.
-
-To get the Workflow handle, you can use any of the following options.
-
-- Use the [get_workflow_handle()](https://python.temporal.io/temporalio.client.Client.html#get_workflow_handle) method.
-- Use the [get_workflow_handle_for()](https://python.temporal.io/temporalio.client.Client.html#get_workflow_handle_for) method to get a type-safe Workflow handle by its Workflow Id.
-- Use the [start_workflow()](https://python.temporal.io/temporalio.client.Client.html#start_workflow) to start a Workflow and return its handle.
-
-<div class="copycode-notice-container">
-  <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/signal_your_workflow/signal_dacx.py">
-    View the source code
-  </a>{' '}
-  in the context of the rest of the application code.
-</div>
-
 ```python
-from temporalio.client import Client
-# ...
-# ...
-    client = await Client.connect("localhost:7233")
-    handle = await client.start_workflow(
-        GreetingWorkflow.run,
-        id="your-greeting-workflow",
-        task_queue="signal-tq",
-    )
-    await handle.signal(GreetingWorkflow.submit_greeting, "User 1")
+client = await Client.connect("localhost:7233")
+wf_handle = await client.start_workflow(
+    GreetingWorkflow.run, id="greeting-workflow-1234", task_queue="my-task-queue"
+)
+await wf_handle.signal(GreetingWorkflow.approve, ApproveInput(name=""))
 ```
+Notes:
+- The call will return as soon as the server receives the Signal: it does _not_ wait for the Signal to be delivered to the Workflow Execution.
+- The [WorkflowExecutionSignaled](/references/events#workflowexecutionsignaled) Event appears in the Workflow's Event History if the Server accepts the Signal.
+
 
 ### Send a Signal from a Workflow {#send-signal-from-workflow}
 
-**How to send a Signal from a Workflow using the Python SDK.**
-
 A Workflow can send a Signal to another Workflow, in which case it's called an _External Signal_.
-
-When an External Signal is sent:
-
-- A [SignalExternalWorkflowExecutionInitiated](/references/events#signalexternalworkflowexecutioninitiated) Event appears in the sender's Event History.
-- A [WorkflowExecutionSignaled](/references/events#workflowexecutionsignaled) Event appears in the recipient's Event History.
-
-Use [`get_external_workflow_handle_for`](https://python.temporal.io/temporalio.workflow.html#get_external_workflow_handle_for) to get a typed Workflow handle to an existing Workflow by its identifier.
-Use [`get_external_workflow_handle`](https://python.temporal.io/temporalio.workflow.html#get_external_workflow_handle) when you don't know the type of the other Workflow.
-
-:::note
-
-The Workflow Type passed is only for type annotations and not for validation.
-
-:::
 
 <div class="copycode-notice-container">
   <a href="https://github.com/temporalio/documentation/blob/main/sample-apps/python/signal_your_workflow/signal_external_wf_dacx.py">
     View the source code in the context of the rest of the application code.
   </a>{' '}
-
 </div>
 
 ```python
@@ -288,9 +221,18 @@ class WorkflowB:
         await handle.signal(WorkflowA.your_signal, "signal argument")
 ```
 
-### Signal-With-Start {#signal-with-start}
 
-**How to send a Signal-With-Start using the Python SDK.**
+When an External Signal is sent:
+
+- A [SignalExternalWorkflowExecutionInitiated](/references/events#signalexternalworkflowexecutioninitiated) Event appears in the sender's Event History.
+- A [WorkflowExecutionSignaled](/references/events#workflowexecutionsignaled) Event appears in the recipient's Event History.
+
+Use [`get_external_workflow_handle_for`](https://python.temporal.io/temporalio.workflow.html#get_external_workflow_handle_for) to get a typed Workflow handle to an existing Workflow by its identifier.
+Use [`get_external_workflow_handle`](https://python.temporal.io/temporalio.workflow.html#get_external_workflow_handle) when you don't know the type of the other Workflow.
+
+
+
+### Signal-With-Start {#signal-with-start}
 
 Signal-With-Start is used from the Client.
 It takes a Workflow Id, Workflow arguments, a Signal name, and Signal arguments.
@@ -324,61 +266,54 @@ async def main():
 
 
 
-## Developing with Updates {#updates}
+## Updates {#updates}
 
 An [Update](/encyclopedia/workflow-message-passing#sending-updates) is a trackable request sent synchronously to a running Workflow Execution that can change the state and control the flow of a Workflow Execution, and return a result.
-The sender of the request must wait until the update is at least accepted or rejected by a Worker, and will often opt to wait further to receive the value returned by the Update handler, or an exception indicating what went wrong. Update handlers can do arbitrarily long-running async operations (like signal handlers, and the main workflow method).
+The sender of the request must wait until the Update is at least accepted or rejected by a Worker, and will often opt to wait further to receive the value returned by the Update handler, or an exception indicating what went wrong.
 
 
-### Writing Update handlers and validators as a Workflow author
 
-Here's a Workflow Definition that illustrates how to create an Update handler, and an associated validator:
+### Writing an Update handler and validator {#handle-update}
+
+Here's the Update handler and validator from the example above:
 
 ```python
-@dataclass
-class HelloWorldInput:
-    greeting: str
-
+from temporalio import workflow
+...
 
 @workflow.defn
-class HelloWorldWorkflow:
-    def __init__(self):
-        self.greeting: Optional[str] = None
-
-    @workflow.run
-    async def run(self) -> str:
-        await workflow.wait_condition(lambda: self.greeting is not None)
-        return f"{self.greeting}, world!"
+class GreetingWorkflow:
+    ...
 
     @workflow.update
-    def set_greeting(self, input: HelloWorldInput) -> Optional[str]:
-        previous_greeting, self.greeting = self.greeting, input.greeting
-        return previous_greeting
+    def set_language(self, language: Language) -> Language:
+        previous_language, self.language = self.language, language
+        return previous_language
 
-    @set_greeting.validator
-    def set_greeting_validator(self, input: HelloWorldInput) -> None:
-        if input.greeting.lower() not in {"hello", "hola"}:
-            raise Exception(f"invalid greeting: {input.greeting}")
+    @set_language.validator
+    def validate_language(self, language: Language) -> None:
+        if language not in self.greetings:
+            raise ValueError(f"{language.name} is not supported")
 ```
-
-Note the following:
-
-- Update handlers and validators are defined using decorators, in a similar way to Signal and Query handlers.
-- The handler method signature defines the argument type and return type that a client will use when sending an Update.
-- It is possible to use multiple arguments, but this is not recommended: instead use a single dataclass argument in which fields can be added/removed as needed.
-- Validators are optional; if you don't want to be able to reject updates then you don't need a validator.
-- To reject an Update, you raise an exception (of any type) in the validator.
-- The name of the decorator you use to define the validator is based on the name that you give to the handler.
-- The validator must take the same argument type as the handler, but always returns `None`.
+Notes:
 - The [`update`](https://python.temporal.io/temporalio.workflow.html#update) decorator accepts arguments.
-- This handler method does not do any long-running async operations; if it did, it would need to be an `async def`.
+- A client using Update must be prepared to wait until the Server has delivered the Update to the Worker: if the Worker is offline or too slow, the call will time out.
+- WorkflowExecutionUpdateAccepted will be added to Event History when the Worker has responded to the Server that the Update passed validation.
+- WorkflowExecutionUpdateCompleted will be added to Event History when the Worker has responded to the Server that the Update has completed.
+- Validators are optional; if you don't want to be able to reject updates then you don't need a validator.
+- The name of the decorator you use to define the validator is based on the name that you give to the handler.
+  The validator must take the same argument type as the handler, but always returns `None`.
+- To reject an Update, you raise an exception (of any type) in the validator.
+
 - Examples of async operations that can be done in an update handler include [`asyncio.sleep(...)`](https://docs.python.org/3/library/asyncio-task.html#asyncio.sleep), [`workflow.wait_condition(...)`](https://python.temporal.io/temporalio.workflow.html#wait_condition), and execution of Activities and Child Workflows.
+- Update handlers can do arbitrarily long-running async operations (like Signal handlers, and the main Workflow method).
+- This handler method does not do any long-running async operations; if it did, it would need to be an `async def`.
 
 
+### Sending an Update {#send-update}
 
-### Sending an Update to a Workflow Execution
-
-Recall that when sending an Update, the client will not receive a response until a Worker is available and the Update has been delivered to the Worker. If you want the server to send a response as soon as it receives your request, then you must use a Signal instead. 
+Recall that when sending an Update, the client will not receive a response until a Worker is available and the Update has been delivered to the Worker.
+If you want the server to send a response as soon as it receives your request, then you must use a Signal instead. 
 
 To send an Update to a Workflow Execution, you have two choices:
 
@@ -387,14 +322,87 @@ To send an Update to a Workflow Execution, you have two choices:
 [`execute_update`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#execute_update) sends an Update and waits until it has been completed by a Worker. It returns the Update result:
 
 ```python
-# Wait until the update is completed
-update_result = await workflow_handle.execute_update(
-    HelloWorldWorkflow.set_greeting,
-    HelloWorldInput("World"),
+client = await Client.connect("localhost:7233")
+wf_handle = await client.start_workflow(
+    GreetingWorkflow.run, id="greeting-workflow-1234", task_queue="my-task-queue"
+)
+previous_language = await wf_handle.execute_update(
+    GreetingWorkflow.set_language, Language.Chinese
 )
 ```
+Notes:
+
 
 #### 2. Use [`start_update`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#start_update) to receive a handle as soon as the update is accepted or rejected
+
+You would use this when the Update handler is an `async def` and does some long-running async activity (i.e. it uses `await` to wait for Activities, Child Workflows, timers, or `wait_condition`), but you don't want to wait for all this activity to be finished; instead you want to only until the Worker has accepted or rejected the Update.
+See the next section ("Async Update handlers").
+
+## Async Update handlers
+In the example at the top of the page, all Signal and Update handlers were plain `def` methods.
+But handlers can also be `async def`.
+This allows them to use `await` to schedule and wait for Activities, Child Workflows, `asyncio.sleep(...)` timers, or `workflow.wait_condition(...)` conditions, thus opening up many powerful possibilities.
+However, it is essential to understand
+
+In the following code sample the Update handler from above has been changed to be an `async def` so that it can execute an Activity to make a network call to a remote service:
+
+```python
+@activity.defn
+async def call_greeting_service(to_language: Language) -> Optional[str]:
+    await asyncio.sleep(0.2)  # Pretend that we are calling a remote service.
+    greetings = {
+        Language.Arabic: "مرحبا بالعالم!",
+        Language.Chinese: "你好，世界!",
+        Language.English: "Hello, world!",
+        Language.French: "Bonjour, monde!",
+        Language.Hindi: "नमस्ते दुनिया!",
+        Language.Spanish: "¡Hola mundo!",
+    }
+    return greetings.get(to_language)
+
+
+@workflow.defn
+class GreetingWorkflow:
+    ...
+    @workflow.update
+    async def set_language(self, language: Language) -> Language:
+        if language not in self.greetings:
+            greeting = await workflow.execute_activity(
+                call_greeting_service,
+                language,
+                start_to_close_timeout=timedelta(seconds=10),
+            )
+            if greeting is None:
+                # An update validator cannot be async, so cannot be used to check that the remote
+                # call_greeting_service supports the requested language. Raising ApplicationError
+                # will fail the Update, but the WorkflowExecutionUpdateAccepted event will be added
+                # to history.
+                raise ApplicationError(
+                    f"Greeting service does not support {language.name}"
+                )
+            self.greetings[language] = greeting
+        previous_language, self.language = self.language, language
+        return previous_language
+```
+Notes:
+- The remote service might not support the requested language, but we cannot use an Update validator to check this: validators cannot be async.
+- ⚠️ Be careful with async handlers: concurrent handler executions interleave with each other, and the main workflow; switching between them can occur anywhere where there is an `await` call.
+  Here's an example of a concurrency bug with an async handler:
+  ```python
+    @workflow.update
+    async def bad_async_handler(self):
+        x, y = await workflow.execute_activity(
+            get_x_and_y, start_to_close_timeout=timedelta(seconds=10)
+        )
+        self.x = x
+        # 🐛🐛 Bug!! If multiple instances of this Update handler are executing concurrently, then
+        # there may be times when the Workflow has self.x from one Activity execution and self.y from another.
+        await asyncio.sleep(1)  # or await anything else
+        self.y = y
+  ```
+
+
+
 
 [`start_update`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#start_update) sends an Update and waits until the Update has been accepted or rejected by a Worker. It returns an [`UpdateHandle`](https://python.temporal.io/temporalio.client.WorkflowUpdateHandle.html):
 
