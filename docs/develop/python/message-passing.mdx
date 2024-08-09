@@ -286,6 +286,36 @@ This involves passing method names instead of method objects to [`Client.start_w
 
 ## Exceptions
 
+    
+
+As a client, when you send a Signal, Update, or Query to a Workflow, the following errors are possible:
+
+1. **The client can't contact the server**
+  You'll get an [`temporalio.service.RPCError`](https://python.temporal.io/temporalio.service.RPCError.html) exception. The `status` attribute will be [`RPCStatusCode`](https://python.temporal.io/temporalio.service.RPCStatusCode.html) `UNAVAILABLE`.
+
+1. **The workflow does not exist**:
+  If you send a Query/Signal/Update request containing a Workflow ID that doesn't exist on the server, then you will get an [`temporalio.service.RPCError`](https://python.temporal.io/temporalio.service.RPCError.html). The `status` attribute will be [`RPCStatusCode`](https://python.temporal.io/temporalio.service.RPCStatusCode.html) `NOT_FOUND`.
+
+1. **The handler caused the Workflow Task to fail.**
+
+1. **You sent an Update and the Update failed.**
+  Update failure is analogous to Workflow failure in the sense that all the things that cause Workflow failure when they happen in the main Workflow method, cause Update failure when they happen in an Update handler. 
+  Examples of things that cause Update/Workflow failure in this way include:
+    - A failed Child Workflow
+    - A failed Activity (if the activity retries have been set to a finite number)
+    - The Workflow author raising `ApplicationFailure`
+    - Any error listed in [workflow_failure_exception_types](https://python.temporal.io/temporalio.worker.Worker.html) (empty by default)
+
+1. **You sent a Query and the Query failed.**
+
+See also [Failures](/references/failures).
+
+
+
+Of course, it's possible that the handler you triggered caused the Workflow to fail.
+You'll get the resulting exception when you try to do `await workflow_handle.result()`.
+
+
 The following exceptions might be raised by [`execute_update`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#execute_update), or when calling [`update_handle.result`](https://python.temporal.io/temporalio.client.WorkflowUpdateHandle.html#result) on a handle obtained from [`start_update`](https://python.temporal.io/temporalio.client.WorkflowHandle.html#start_update):
 
 - [`temporalio.client.WorkflowUpdateFailedError`](https://python.temporal.io/temporalio.client.WorkflowUpdateFailedError.html)
