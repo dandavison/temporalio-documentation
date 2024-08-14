@@ -307,7 +307,7 @@ In the example at the top of the page, all Signal and Update handlers were plain
 But handlers can also be `async def`.
 This allows them to use `await` to wait for Activities, Child Workflows, [`asyncio.sleep`](https://docs.python.org/3/library/asyncio-task.html#asyncio.sleep) timers, [`workflow.wait_condition`](https://python.temporal.io/temporalio.workflow.html#wait_condition) conditions, etc, thus opening up many powerful possibilities.
 However, this means that handler executions, and your main Workflow method, are all running concurrently, with switching occurring between them at `await` calls.
-(I.e. they interleave, but there is no parallelism.)
+In other words, they interleave, but there is no parallelism.
 It's essential to understand the things that could go wrong in order to use `async def` handlers safely.
 See [Workflow message passing](/encyclopedia/workflow-message-passing) for guidance on safe usage of async Signal and Update handlers, the [Safe message handlers](https://github.com/temporalio/samples-python/tree/main/updates_and_signals/safe_message_handlers) sample, and the [Controlling handler concurrency](#control-handler-concurrency) and [Waiting for message handlers to finish](#wait-for-message-handlers) sections below.
 
