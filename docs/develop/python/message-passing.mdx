@@ -27,8 +27,9 @@ tags:
   - dynamic-handlers
 ---
 
-A Workflow can be thought of as a stateful web service that can receive messages: Queries, Signals, and Updates.
-Clients can use these to read data from a Workflow and control its execution.
+A Workflow can act like a stateful web service that receives messages: Queries, Signals, and Updates.
+The Workflow implementation defines these endpoints via handler methods that can react to incoming messages and return values.
+Temporal Clients use messages to read Workflow state and control its execution.
 See [Workflow message passing](/encyclopedia/workflow-message-passing) for a non–Python-specific
 introduction.
 
@@ -303,12 +304,10 @@ This involves passing method names instead of method objects to [`Client.start_w
 In addition to the topics below, see [Inject work into the main Workflow](/encyclopedia/workflow-message-passing#injecting-work-into-main-workflow) and [Ensuring your messages are processed exactly once](/encyclopedia/workflow-message-passing#exactly-once-message-processing).
 
 ### Async handlers {#async-handlers}
-In the example at the top of the page, all Signal and Update handlers were plain `def` methods.
-But handlers can also be `async def`.
-This allows them to use `await` to wait for Activities, Child Workflows, [`asyncio.sleep`](https://docs.python.org/3/library/asyncio-task.html#asyncio.sleep) timers, [`workflow.wait_condition`](https://python.temporal.io/temporalio.workflow.html#wait_condition) conditions, etc, thus opening up many powerful possibilities.
-However, this means that handler executions, and your main Workflow method, are all running concurrently, with switching occurring between them at `await` calls.
-In other words, they interleave, but there is no parallelism.
-It's essential to understand the things that could go wrong in order to use `async def` handlers safely.
+Signal and Update handlers can be `async def` as well as `def`.
+Using `async def` allows you to use `await` to wait for Activities, Child Workflows, [`asyncio.sleep`](https://docs.python.org/3/library/asyncio-task.html#asyncio.sleep) timers, [`workflow.wait_condition`](https://python.temporal.io/temporalio.workflow.html#wait_condition) conditions, etc.
+This offers many possibilities for what can be done by a handler.
+However, it means that handler executions, and your main Workflow method, are all running concurrently, with switching occurring between them at `await` calls, and it's essential to understand the things that could go wrong in order to use `async def` handlers safely.
 See [Workflow message passing](/encyclopedia/workflow-message-passing) for guidance on safe usage of async Signal and Update handlers, the [Safe message handlers](https://github.com/temporalio/samples-python/tree/main/updates_and_signals/safe_message_handlers) sample, and the [Controlling handler concurrency](#control-handler-concurrency) and [Waiting for message handlers to finish](#wait-for-message-handlers) sections below.
 
 
@@ -359,10 +358,13 @@ The advantage of using Update here is that the client sending the Update will ge
 The end result is that, by using Update, the Client is able to track the progress of the asynchronous work done in the Update handler by Activities, Child Workflows, etc.
 
 #### Waiting
-[`workflow.wait_condition`](https://python.temporal.io/temporalio.workflow.html#wait_condition) is very useful in Temporal Workflow Definitions.
-It allows Workflow code to wait until an arbitrary function returns `True`.
+It's very common for an `async def` Signal or Update handler to need to wait for something to be true before it can proceed.
+To do this, use ([`workflow.wait_condition`](https://python.temporal.io/temporalio.workflow.html#wait_condition)), passing it a function that will return `True` when the condition you are waiting for is met. 
+The condition you're waiting for could be changed by any other Workflow code -- the main Workflow method, another handler, a child coroutine spawned by the main Workflow method, and so forth.
 
-For example, in an `async def` handler it could be used to wait until the handler execution can proceed, according to Workflow implementation logic:
+In this example, we're imagining that a function `ready_for_update_to_execute` exists.
+The handler uses that function, in conjunction with `workflow.wait_condition`, to ensure that it doesn't proceed until it's correct to do so:
+
 ```python
     @workflow.update
     async def my_update(self, update_input: UpdateInput) -> str:
@@ -371,7 +373,9 @@ For example, in an `async def` handler it could be used to wait until the handle
         )
 ```
 
-This is necessary if your Signal or Update handlers require something in the main Workflow method to be done first, since a Signal or Update handler can execute before the main Workflow method has started.
+Waiting at the start of a handler is a common need, because handlers can start to execute before your main Workflow method starts to execute.
+However, you can use wait conditions anywhere that you need to wait in your handlers, not just at the start.
+
 
 #### Use `asyncio.Lock` to prevent concurrent handler execution {#control-handler-concurrency}
 See [Message handler concurrency](/encyclopedia/workflow-message-passing#message-handler-concurrency).
