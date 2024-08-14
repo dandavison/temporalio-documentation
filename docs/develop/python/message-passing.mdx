@@ -36,7 +36,9 @@ introduction.
 
 The code samples below form part of a complete working sample, viewable at [message_passing/introduction](https://github.com/temporalio/samples-python/tree/message-passing/message_passing/introduction).
 
-General guidelines for writing message handlers:
+General guidelines:
+
+- Message handlers are defined as methods on the Workflow class, using one of the three decorators: [`@workflow.query`](https://python.temporal.io/temporalio.workflow.html#query), [`@workflow.signal`](https://python.temporal.io/temporalio.workflow.html#signal), and [`@workflow.update`](https://python.temporal.io/temporalio.workflow.html#update).
 
 - Arguments and return values of handlers (and the main Workflow function) must be [serializable](/dataconversion): a [dataclass](https://docs.python.org/3/library/dataclasses.html) will often be the right choice.
 
