@@ -1,11 +1,11 @@
 ---
 id: message-passing
-title: Messages - Python SDK feature guide
+title: Messages - Typescript SDK feature guide
 sidebar_label: Messages
-description: Develop with Queries, Signals, and Updates with the Temporal Python SDK.
+description: Develop with Queries, Signals, and Updates with the Typescript PythonSDK.
 toc_max_heading_level: 2
 keywords:
-  - temporal python signals
+  - temporal typescript signals
   - send signal from client
   - send signal from workflow
   - signal with start
@@ -31,17 +31,17 @@ A Workflow can act like a stateful web service that receives messages: Queries, 
 The Workflow implementation defines these endpoints via handler methods that can react to incoming messages and return values.
 Temporal Clients use messages to read Workflow state and control its execution.
 See [Workflow message passing](/encyclopedia/workflow-message-passing) for a general overview of this topic.
-This page introduces these features for the Temporal Python SDK.
+This page introduces these features for the Temporal Typescript SDK.
 
 ## Write message handlers {#writing-message-handlers}
 
 :::info
-The code that follows is part of a working message passing [sample](https://github.com/temporalio/samples-python/tree/message-passing/message_passing/introduction).
+The code that follows is part of a working message passing **URL TODO**.
 :::
 
 Follow these guidelines when writing your message handlers:
 
-- Message handlers are defined as methods on the Workflow class, using one of the three decorators: [`@workflow.query`](https://python.temporal.io/temporalio.workflow.html#query), [`@workflow.signal`](https://python.temporal.io/temporalio.workflow.html#signal), and [`@workflow.update`](https://python.temporal.io/temporalio.workflow.html#update).
+- Message handlers are defined as functions, using [`setHandler`](https://typescript.temporal.io/api/namespaces/workflow/#sethandler).
 - The parameters and return values of handlers and the main Workflow function must be [serializable](/dataconversion).
 - Prefer [data classes](https://docs.python.org/3/library/dataclasses.html) to multiple input parameters.
   Data class parameters allow you to add fields without changing the calling signature.
