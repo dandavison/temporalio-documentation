@@ -32,8 +32,6 @@ Because the test server supports skipping time, use the test server for both end
 
 ## Test frameworks {#test-frameworks}
 
-Some SDKs have support or examples for popular test frameworks, runners, or libraries.
-
 One recommended framework for testing in Python for the Temporal SDK is [pytest](https://docs.pytest.org/), which can help with fixtures to stand up and tear down test environments, provide useful test discovery, and make it easy to write parameterized tests.
 
 ## Testing Activities {#test-activities}
@@ -46,9 +44,7 @@ This behavior allows you to test the Activity in isolation by calling it directl
 If an Activity references its context, you need to mock that context when testing in isolation.
 
 To run an Activity in a test, use the [`ActivityEnvironment`](https://python.temporal.io/temporalio.testing.ActivityEnvironment.html) class.
-
 This class allows you to run any callable inside an Activity context.
-Use it to test the behavior of your code under various conditions.
 
 ### Listen to Heartbeats {#listen-to-heartbeats}
 
@@ -119,38 +115,31 @@ async def test_mock_activity(client: Client):
 ```
 
 The mocked Activity implementation should have the same signature as the real implementation (including the input and output types) and the same name.
-When the Workflow invokes the Activity, it invokes the mocked implementation instead of the real one, allowing you to test your Workflow isolated.
+When the Workflow invokes the Activity, it invokes the mocked implementation instead of the real one, allowing you to test your Workflow in isolation.
 
 ### How to skip time {#skip-time}
 
 Some long-running Workflows can persist for months or even years.
-Implementing the test framework allows your Workflow code to skip time and complete your tests in seconds rather than the Workflow's specified amount.
+Use the test framework to allow your Workflow code to skip time and complete your tests in seconds.
 
 For example, if you have a Workflow sleep for a day, or have an Activity failure with a long retry interval, you don't need to wait the entire length of the sleep period to test whether the sleep function works.
-Instead, test the logic that happens after the sleep by skipping forward in time and complete your tests in a timely manner.
+Instead, test the logic that happens after the sleep by skipping forward in time.
 
-The test framework included in most SDKs is an in-memory implementation of Temporal Server that supports skipping time.
+The test framework is an in-memory implementation of Temporal Server that supports skipping time.
 Time is a global property of an instance of `TestWorkflowEnvironment`: skipping time (either automatically or manually) applies to all currently running tests.
 If you need different time behaviors for different tests, run your tests in a series or with separate instances of the test server.
 For example, you could run all tests with automatic time skipping in parallel, and then all tests with manual time skipping in series, and then all tests without time skipping in parallel.
 
 #### Skip time automatically {#automatic-method}
 
-You can skip time automatically in the SDK of your choice.
-Start a test server process that skips time as needed.
-For example, in the time-skipping mode, Timers, which include sleeps and conditional timeouts, are fast-forwarded except when Activities are running.
+You can skip time automatically by starting a test server process that skips time as needed.
+For example, Timers, which include sleeps and `wait_condition` timeouts, will then be fast-forwarded except when Activities are running.
 
-Use the [`start_time_skipping()`](https://python.temporal.io/temporalio.testing.WorkflowEnvironment.html#start_time_skipping) method to start a test server process and skip time automatically.
-
-Use the [`start_local()`](https://python.temporal.io/temporalio.testing.WorkflowEnvironment.html#start_local) method for a full local Temporal Server.
-
-Use the [`from_client()`](https://python.temporal.io/temporalio.testing.WorkflowEnvironment.html#from_client) method for an existing Temporal Server.
+Use the [`start_time_skipping()`](https://python.temporal.io/temporalio.testing.WorkflowEnvironment.html#start_time_skipping) method to start a test server process that skips time automatically.
 
 #### Skip time manually {#manual-method}
 
-Learn to skip time manually in the SDK of your choice.
-
-To implement time skipping, use the [`start_time_skipping()`](https://python.temporal.io/temporalio.testing.WorkflowEnvironment.html#start_time_skipping) static method.
+To skip time manually, use [`WorkflowEnvironment.start_time_skipping()`](https://python.temporal.io/temporalio.testing.WorkflowEnvironment.html#start_time_skipping) as an async context manager:
 
 ```python
 from temporalio.testing import WorkflowEnvironment
@@ -163,13 +152,6 @@ async def test_manual_time_skipping():
         # Your code here
 ```
 
-### Assert in Workflow {#assert-in-workflow}
-
-The `assert` statement is a convenient way to insert debugging assertions into the Workflow context.
-
-The `assert` method is available in Python and TypeScript.
-
-For information about assert statements in Python, see [`assert`](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement) in the Python Language Reference.
 
 ## How to Replay a Workflow Execution {#replay}
 
