@@ -21,7 +21,7 @@ async def my_application():
 
     activity_handle = client.get_activity_handle(
         activity_id="my-standalone-activity-id",
-        activity_run_id="the-run-id",
+        run_id="the-run-id",
     )
 
 

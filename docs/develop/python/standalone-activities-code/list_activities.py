@@ -6,7 +6,7 @@ from temporalio.client import Client
 async def my_application():
     client = await Client.connect("localhost:7233")
 
-    activities = await client.list_activities(
+    activities = client.list_activities(
         query="TaskQueue = 'my-task-queue'",
     )
 
