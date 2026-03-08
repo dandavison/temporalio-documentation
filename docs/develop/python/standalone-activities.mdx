@@ -308,10 +308,14 @@ brew install temporalio/brew/tcld
 If you don't already have certificates, you can generate them for mTLS Worker authentication using the command below:
 
 ```
-tcld gen ca --org $YOUR_ORG_NAME --validity-period 1y --ca-cert ca.pem --ca-key ca.key
+tcld gen ca --org $YOUR_ORG_NAME --validity-period 364d --ca-cert ca.pem --ca-key ca.key
+tcld gen leaf --org $YOUR_ORG_NAME --validity-period 364d \
+  --ca-cert ca.pem --ca-key ca.key \
+  --cert client.pem --key client.key
 ```
 
-These certificates will be valid for one year.
+The CA certificate (`ca.pem`) is provided to Temporal Cloud when creating the Namespace. The client
+certificate (`client.pem` / `client.key`) is used by your Workers and Clients to authenticate.
 
 ### Create your Namespace
 

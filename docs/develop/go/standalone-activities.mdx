@@ -369,10 +369,14 @@ brew install temporalio/brew/tcld
 If you don't already have certificates, you can generate them for mTLS Worker authentication using the command below:
 
 ```
-tcld gen ca --org $YOUR_ORG_NAME --validity-period 1y --ca-cert ca.pem --ca-key ca.key
+tcld gen ca --org $YOUR_ORG_NAME --validity-period 364d --ca-cert ca.pem --ca-key ca.key
+tcld gen leaf --org $YOUR_ORG_NAME --validity-period 364d \
+  --ca-cert ca.pem --ca-key ca.key \
+  --cert client.pem --key client.key
 ```
 
-These certificates will be valid for one year.
+The CA certificate (`ca.pem`) is provided to Temporal Cloud when creating the Namespace. The client
+certificate (`client.pem` / `client.key`) is used by your Workers and Clients to authenticate.
 
 ### Create your Namespace
 
@@ -399,10 +403,10 @@ read connection options from [environment variables](/references/client-environm
 environment variables before running the Worker:
 
 ```
-export TEMPORAL_ADDRESS=<your-namespace>.tmprl.cloud:7233
-export TEMPORAL_NAMESPACE=<your-namespace>
-export TEMPORAL_TLS_CLIENT_CERT_PATH='path/to/your/ca.pem'
-export TEMPORAL_TLS_CLIENT_KEY_PATH='path/to/your/ca.key'
+export TEMPORAL_ADDRESS=<your-namespace>.<your-account-id>.tmprl.cloud:7233
+export TEMPORAL_NAMESPACE=<your-namespace>.<your-account-id>
+export TEMPORAL_TLS_CLIENT_CERT_PATH='path/to/your/client.pem'
+export TEMPORAL_TLS_CLIENT_KEY_PATH='path/to/your/client.key'
 ```
 
 Then run the Worker:
@@ -416,10 +420,10 @@ go run standalone-activity/helloworld/worker/main.go
 In a separate terminal, set the same environment variables and run the starter:
 
 ```
-export TEMPORAL_ADDRESS=<your-namespace>.tmprl.cloud:7233
-export TEMPORAL_NAMESPACE=<your-namespace>
-export TEMPORAL_TLS_CLIENT_CERT_PATH='path/to/your/ca.pem'
-export TEMPORAL_TLS_CLIENT_KEY_PATH='path/to/your/ca.key'
+export TEMPORAL_ADDRESS=<your-namespace>.<your-account-id>.tmprl.cloud:7233
+export TEMPORAL_NAMESPACE=<your-namespace>.<your-account-id>
+export TEMPORAL_TLS_CLIENT_CERT_PATH='path/to/your/client.pem'
+export TEMPORAL_TLS_CLIENT_KEY_PATH='path/to/your/client.key'
 
 go run standalone-activity/helloworld/starter/main.go
 ```
@@ -430,7 +434,7 @@ Alternatively, you can use an API key instead of TLS certificates:
 
 ```
 export TEMPORAL_ADDRESS=<region>.<cloud_provider>.api.temporal.io:7233
-export TEMPORAL_NAMESPACE=<your-namespace>
+export TEMPORAL_NAMESPACE=<your-namespace>.<your-account-id>
 export TEMPORAL_API_KEY=<your-api-key>
 ```
 
