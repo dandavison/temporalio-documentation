@@ -24,45 +24,94 @@ Configure your local development environment to get started developing with Temp
 <SetupSteps>
 <SetupStep code={
   <>
-    <CodeSnippet language="bash">
-    python3 -V
-    </CodeSnippet>
-    <CodeSnippet language="bash">
-    python 3.13.3
-    </CodeSnippet>
+  <Tabs groupId="python-pkg-manager">
+    <TabItem value="pip" label="pip" default>
+      <CodeSnippet language="bash">
+      python3 -V
+      </CodeSnippet>
+      <CodeSnippet language="bash">
+      python 3.13.3
+      </CodeSnippet>
+    </TabItem>
+    <TabItem value="uv" label="uv">
+      <CodeSnippet language="bash">
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      </CodeSnippet>
+    </TabItem>
+  </Tabs>
   </>
 }>
 ## Install Python
 
+<Tabs groupId="python-pkg-manager">
+<TabItem value="pip" label="pip" default>
+
 Make sure you have Python installed. Check your version of Python with the following command.
+
+</TabItem>
+<TabItem value="uv" label="uv">
+
+Install [uv](https://docs.astral.sh/uv/), a fast Python package and project manager. uv manages Python interpreters
+for you, so you don't need to install Python separately.
+
+If you already have uv installed, you can skip this step.
+
+</TabItem>
+</Tabs>
 
 </SetupStep>
 
 <SetupStep code={
 <>
-<CodeSnippet language="bash">
-mkdir temporal-project
-</CodeSnippet>
-<CodeSnippet language="bash">
-cd temporal-project
-</CodeSnippet>
-<CodeSnippet language="bash">
-python3 -m venv env
-</CodeSnippet>
-<CodeSnippet language="bash">
-source env/bin/activate
-</CodeSnippet>
-<CodeSnippet language="bash">
-pip install temporalio
-</CodeSnippet>
+<Tabs groupId="python-pkg-manager">
+  <TabItem value="pip" label="pip" default>
+    <CodeSnippet language="bash">
+    mkdir temporal-project
+    </CodeSnippet>
+    <CodeSnippet language="bash">
+    cd temporal-project
+    </CodeSnippet>
+    <CodeSnippet language="bash">
+    python3 -m venv env
+    </CodeSnippet>
+    <CodeSnippet language="bash">
+    source env/bin/activate
+    </CodeSnippet>
+    <CodeSnippet language="bash">
+    pip install temporalio
+    </CodeSnippet>
+  </TabItem>
+  <TabItem value="uv" label="uv">
+    <CodeSnippet language="bash">
+    uv init temporal-project
+    </CodeSnippet>
+    <CodeSnippet language="bash">
+    cd temporal-project
+    </CodeSnippet>
+    <CodeSnippet language="bash">
+    uv add temporalio
+    </CodeSnippet>
+  </TabItem>
+</Tabs>
 </>
 }>
 
 ## Install the Temporal Python SDK
 
-You should install the Temporal Python SDK in your project using a virtual environment. Create a directory for your
-Temporal project, switch to the new directory, create a Python virtual environment, activate it, and then install the
-Temporal SDK.
+<Tabs groupId="python-pkg-manager">
+<TabItem value="pip" label="pip" default>
+
+Create a directory for your Temporal project, switch to the new directory, create a Python virtual environment, activate
+it, and then install the Temporal SDK.
+
+</TabItem>
+<TabItem value="uv" label="uv">
+
+Initialize a new project with uv and add the Temporal SDK. uv automatically creates a virtual environment and manages
+dependencies for you.
+
+</TabItem>
+</Tabs>
 
 Next, you'll configure a local Temporal Service for development.
 
@@ -235,10 +284,23 @@ if __name__ == "__main__":
 
 Run the Worker by opening up a new terminal:
 
+<Tabs groupId="python-pkg-manager">
+<TabItem value="pip" label="pip" default>
+
 ```bash
 source env/bin/activate
 python3 worker.py
 ```
+
+</TabItem>
+<TabItem value="uv" label="uv">
+
+```bash
+uv run worker.py
+```
+
+</TabItem>
+</Tabs>
 
 Keep this terminal running - you should see "Worker started" displayed.
 
@@ -279,10 +341,23 @@ if __name__ == "__main__":
 
 While the Worker is still running, run the following command in a new terminal:
 
+<Tabs groupId="python-pkg-manager">
+<TabItem value="pip" label="pip" default>
+
 ```bash
 source env/bin/activate
 python3 starter.py
 ```
+
+</TabItem>
+<TabItem value="uv" label="uv">
+
+```bash
+uv run starter.py
+```
+
+</TabItem>
+</Tabs>
 
 ### Verify Success
 
