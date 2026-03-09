@@ -133,6 +133,8 @@ public async Task MyActivityAsync()
 
 ### Request Cancellation {#request-cancellation}
 
+**Workflow Cancellation**
+
 Use `CancelAsync` on the `WorkflowHandle` to cancel a Workflow Execution.
 
 ```csharp
@@ -144,6 +146,8 @@ var handle = myClient.GetWorkflowHandle("my-workflow-id");
 // result to wait for cancellation to be applied.
 await handle.CancelAsync();
 ```
+
+**Activity Cancellation**
 
 By default, Activities are automatically cancelled when the Workflow is cancelled since the workflow cancellation token
 is used by activities by default. To issue a cancellation explicitly, a new cancellation token can be created.
