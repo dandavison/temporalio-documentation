@@ -37,8 +37,6 @@ When working with sensitive data, you should always implement Payload encryption
 
 ## Custom Payload Codec {#custom-payload-codec}
 
-**How to use a custom Payload Codec using Python with the Temporal Python SDK.**
-
 Custom Data Converters can change the default Temporal Data Conversion behavior by adding hooks, sending payloads to external storage, or performing different encoding steps.
 If you only need to change the encoding performed on your payloads -- by adding compression or encryption -- you can override the default Data Converter by creating a new `PayloadCodec`.
 
@@ -124,8 +122,6 @@ Temporal's Converter architecture looks like this:
 />
 
 ### Custom Payload Converter {#custom-payload-converter}
-
-**How to use a custom Payload Converter using the Temporal Python SDK.**
 
 Data Converters convert raw Temporal payloads to/from actual Python types.
 A custom Data Converter of type `temporalio.converter.DataConverter` can be set through the `data_converter` parameter of the `Client` constructor.

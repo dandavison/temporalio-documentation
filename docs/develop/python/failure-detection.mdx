@@ -128,8 +128,6 @@ These errors are treated as bugs that can be corrected with a fixed deployment, 
 
 ## Workflow timeouts {#workflow-timeouts}
 
-**How to set Workflow timeouts using the Temporal Python SDK**
-
 Each Workflow timeout controls the maximum duration of a different aspect of a Workflow Execution.
 
 Before we continue, we want to note that we generally do not recommend setting Workflow Timeouts, because Workflows are designed to be long-running and resilient.
@@ -173,8 +171,6 @@ Available timeouts are:
 
 ### Workflow retries {#workflow-retries}
 
-**How to set a Workflow Retry Policy using the Temporal Python SDK**
-
 A Retry Policy can work in cooperation with the timeouts to provide fine controls to optimize the execution experience.
 
 Use a [Retry Policy](/encyclopedia/retry-policies) to retry a Workflow Execution in the event of a failure.
@@ -202,8 +198,6 @@ Set the Retry Policy to either the [`start_workflow()`](https://python.temporal.
 ```
 
 ## Set Activity timeouts {#activity-timeouts}
-
-**How to set an Activity Execution Timeout using the Temporal Python SDK**
 
 Each Activity timeout controls the maximum duration of a different aspect of an Activity Execution.
 
@@ -243,8 +237,6 @@ Available timeouts are:
 ```
 
 ### Set an Activity Retry Policy {#activity-retries}
-
-**How to set an Activity Retry Policy using the Temporal Python SDK**
 
 A Retry Policy works in cooperation with the timeouts to provide fine controls to optimize the execution experience.
 
@@ -305,8 +297,6 @@ async def my_activity(input: MyActivityInput):
 
 ## Heartbeat an Activity {#activity-heartbeats}
 
-**How to Heartbeat an Activity using the Temporal Python SDK**
-
 An [Activity Heartbeat](/encyclopedia/detecting-activity-failures#activity-heartbeat) is a ping from the [Worker Process](/workers#worker-process) that is executing the Activity to the [Temporal Service](/temporal-service).
 Each Heartbeat informs the Temporal Service that the [Activity Execution](/activity-execution) is making progress and the Worker has not crashed.
 If the Temporal Service does not receive a Heartbeat within a [Heartbeat Timeout](/encyclopedia/detecting-activity-failures#heartbeat-timeout) time period, the Activity will be considered failed and another [Activity Task Execution](/tasks#activity-task-execution) may be scheduled according to the Retry Policy.
@@ -331,8 +321,6 @@ In addition to obtaining cancellation information, Heartbeats also support detai
 If an Activity calls `heartbeat(123, 456)` and then fails and is retried, `heartbeat_details` returns an iterable containing `123` and `456` on the next Run.
 
 #### Set a Heartbeat Timeout {#heartbeat-timeout}
-
-**How to set a Heartbeat Timeout using the Temporal Python SDK**
 
 A [Heartbeat Timeout](/encyclopedia/detecting-activity-failures#heartbeat-timeout) works in conjunction with [Activity Heartbeats](/encyclopedia/detecting-activity-failures#activity-heartbeat).
 

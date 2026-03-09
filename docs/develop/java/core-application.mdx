@@ -33,8 +33,6 @@ This page shows how to do the following:
 
 ## Develop a Workflow Definition {#develop-workflows}
 
-**How to develop a Workflow Definition using the Java SDK.**
-
 Workflows are the fundamental unit of a Temporal Application, and it all starts with the development of a [Workflow Definition](/workflow-definition).
 
 In the Temporal Java SDK programming model, a Workflow Definition comprises a Workflow interface annotated with `@WorkflowInterface` and a Workflow implementation that implements the Workflow interface.
@@ -161,8 +159,6 @@ java.lang.IllegalStateException: BaseWorkflow workflow type is already registere
 
 ### Define Workflow parameters {#workflow-parameters}
 
-**How to define Workflow parameters using the Java SDK.**
-
 Temporal Workflows may have any number of custom parameters.
 However, we strongly recommend that objects are used as parameters, so that the object's individual fields may be altered without breaking the signature of the Workflow.
 All Workflow Definition parameters must be serializable.
@@ -187,8 +183,6 @@ public interface YourWorkflow {
 
 ### Define Workflow return parameters {#workflow-return-values}
 
-**How to define Workflow return parameters using the Java SDK.**
-
 Workflow return values must also be serializable.
 Returning results, returning errors, or throwing exceptions is fairly idiomatic in each language that is supported.
 However, Temporal APIs that must be used to get the result of a Workflow Execution will only ever receive one of either the result or the error.
@@ -204,8 +198,6 @@ Related references:
 - Java DataConverter reference: [https://www.javadoc.io/doc/io.temporal/temporal-sdk/latest/io/temporal/common/converter/DataConverter.html](https://www.javadoc.io/doc/io.temporal/temporal-sdk/latest/io/temporal/common/converter/DataConverter.html)
 
 ### Customize your Workflow Type {#workflow-type}
-
-**How to customize your Workflow Type using the Java SDK.**
 
 Workflows have a Type that are referred to as the Workflow name.
 
@@ -273,8 +265,6 @@ Java Workflow reference: [https://www.javadoc.io/doc/io.temporal/temporal-sdk/la
 
 ## Develop a basic Activity {#develop-activities}
 
-**How to develop a basic Activity using the Java SDK.**
-
 One of the primary things that Workflows do is orchestrate the execution of Activities.
 An Activity is a normal function or method execution that's intended to execute a single, well-defined action (either short or long-running), such as querying a database, calling a third-party API, or transcoding a media file.
 An Activity can interact with world outside the Temporal Platform or use a Temporal Client to interact with a Temporal Service.
@@ -317,8 +307,6 @@ An Activity implementation is a Java class that implements an Activity annotated
 ```
 
 ### Define Activity parameters {#activity-parameters}
-
-**How to define Activity parameters using the Java SDK.**
 
 There is no explicit limit to the total number of parameters that an [Activity Definition](/activity-definition) may support.
 However, there is a limit to the total size of the data that ends up encoded into a gRPC message Payload.
@@ -374,8 +362,6 @@ For more details, see [Dynamic Activity Reference](https://www.javadoc.io/doc/io
 
 ### Define Activity return values {#activity-return-values}
 
-**How to define Activity return values using the Java SDK.**
-
 All data returned from an Activity must be serializable.
 
 Activity return values are subject to payload size limits in Temporal. The default payload size limit is 2MB, and there is a hard limit of 4MB for any gRPC message size in the Event History transaction ([see Cloud limits here](https://docs.temporal.io/cloud/limits#per-message-grpc-limit)). Keep in mind that all return values are recorded in a [Workflow Execution Event History](/workflow-execution/event#event-history).
@@ -389,8 +375,6 @@ Ensure that your Workflow or Client can handle an Object type return or is able 
 - Java DataConverter reference: [https://www.javadoc.io/doc/io.temporal/temporal-sdk/latest/io/temporal/common/converter/DataConverter.html](https://www.javadoc.io/doc/io.temporal/temporal-sdk/latest/io/temporal/common/converter/DataConverter.html)
 
 ### Customize your Activity Type {#activity-type}
-
-**How to customize your Activity Type using the Java SDK.**
 
 Each Activity has a Type, which may also be referred to as the Activity 'name'.
 This name appears in the Workflow Execution Event History in the Summary tab for each Activity Task.
@@ -473,8 +457,6 @@ Be cautious with names that contain special characters, as these can be used as 
 Systems such as Prometheus may ignore metrics with tags using unsupported characters.
 
 ## Start an Activity Execution {#activity-execution}
-
-**How to start an Activity Execution using the Java SDK.**
 
 Calls to spawn [Activity Executions](/activity-execution) are written within a [Workflow Definition](/workflow-definition).
 The call to spawn an Activity Execution generates the [ScheduleActivityTask](/references/commands#scheduleactivitytask) Command.
@@ -677,8 +659,6 @@ public class FileProcessingActivitiesImpl implements FileProcessingActivities {
 For details on getting the results of an Activity Execution, see [Activity Execution Result](#activity-execution-result).
 
 ### Set required Activity Timeouts {#required-timeout}
-
-**How to set required Activity Timeouts using the Java SDK.**
 
 Activity Execution semantics rely on several parameters.
 The only required value that needs to be set is either a [Schedule-To-Close Timeout](/encyclopedia/detecting-activity-failures#schedule-to-close-timeout) or a [Start-To-Close Timeout](/encyclopedia/detecting-activity-failures#start-to-close-timeout).
@@ -1007,8 +987,6 @@ To set a Retry Policy, known as the [Retry Options](/encyclopedia/retry-policies
 
 ### Get the result of an Activity Execution {#activity-execution-result}
 
-**How to get the result of an Activity Execution using the Java SDK.**
-
 The call to spawn an [Activity Execution](/activity-execution) generates the [ScheduleActivityTask](/references/commands#scheduleactivitytask) Command and provides the Workflow with an Awaitable.
 Workflow Executions can either block progress until the result is available through the Awaitable or continue progressing, making use of the result when it becomes available.
 
@@ -1058,8 +1036,6 @@ When the download is complete, the download service potentially can complete the
 ```
 
 ## Develop a Worker Program in Java {#run-a-dev-worker}
-
-**How to develop a Worker Program using the Java SDK.**
 
 The [Worker Process](/workers#worker-process) is where Workflow Functions and Activity Functions are executed.
 
@@ -1111,8 +1087,6 @@ A Worker can be registered with just Workflows, just Activities, or both.
 - [How to tune Workers](/develop/worker-performance)
 
 ### How to register types {#register-types}
-
-**How to register Workflow and Activity Types with a Worker using the Java SDK.**
 
 All Workers listening to the same Task Queue name must be registered to handle the exact same Workflows Types and Activity Types.
 

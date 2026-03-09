@@ -24,8 +24,6 @@ This page shows how to do the following:
 
 ## Workflow timeouts {#workflow-timeouts}
 
-**How to set Workflow timeouts using the Temporal Go SDK**
-
 Each Workflow timeout controls the maximum duration of a different aspect of a Workflow Execution.
 
 Workflow timeouts are set when [starting the Workflow Execution](#workflow-timeouts).
@@ -63,8 +61,6 @@ if err != nil {
 
 ### Workflow Retry Policy {#workflow-retries}
 
-**How to set a Workflow Retry policy using the Go SDK.**
-
 A Retry Policy can work in cooperation with the timeouts to provide fine controls to optimize the execution experience.
 
 Use a [Retry Policy](/encyclopedia/retry-policies) to retry a Workflow Execution in the event of a failure.
@@ -93,8 +89,6 @@ if err != nil {
 ```
 
 ## How to set Activity timeouts {#activity-timeouts}
-
-**How to set Activity timeouts using the Go SDK.**
 
 Each Activity timeout controls the maximum duration of a different aspect of an Activity Execution.
 
@@ -130,8 +124,6 @@ if err != nil {
 ```
 
 ### Set a custom Activity Retry Policy {#activity-retries}
-
-**How to set a custom Activity Retry Policy using the Go SDK.**
 
 A Retry Policy works in cooperation with the timeouts to provide fine controls to optimize the execution experience.
 
@@ -188,8 +180,6 @@ return temporal.NewApplicationErrorWithOptions(fmt.Sprintf("Something bad happen
 ```
 
 ## Activity Heartbeats {#activity-heartbeats}
-
-**How to Heartbeat an Activity using the Go SDK.**
 
 An [Activity Heartbeat](/encyclopedia/detecting-activity-failures#activity-heartbeat) is a ping from the [Worker Process](/workers#worker-process) that is executing the Activity to the [Temporal Service](/temporal-service).
 Each Heartbeat informs the Temporal Service that the [Activity Execution](/activity-execution) is making progress and the Worker has not crashed.
@@ -259,8 +249,6 @@ func SampleActivity(ctx context.Context, inputArg InputParams) error {
 ```
 
 ### Set a Heartbeat Timeout {#heartbeat-timeout}
-
-**How to set a Heartbeat Timeout for an Activity using the Go SDK.**
 
 A [Heartbeat Timeout](/encyclopedia/detecting-activity-failures#heartbeat-timeout) works in conjunction with [Activity Heartbeats](/encyclopedia/detecting-activity-failures#activity-heartbeat).
 

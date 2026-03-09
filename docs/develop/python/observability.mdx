@@ -36,8 +36,6 @@ This section covers features related to viewing the state of the application, in
 
 ## Emit metrics {#metrics}
 
-**How to emit metrics**
-
 Each Temporal SDK is capable of emitting an optional set of metrics from either the Client or the Worker process.
 For a complete list of metrics capable of being emitted, see the [SDK metrics reference](/references/sdk-metrics).
 
@@ -59,8 +57,6 @@ my_client = await Client.connect("my.temporal.host:7233", runtime=new_runtime)
 ```
 
 ## Set up tracing {#tracing}
-
-**How to set up tracing**
 
 Tracing allows you to view the call graph of a Workflow along with its Activities and any Child Workflows.
 
@@ -97,8 +93,6 @@ The logger supports the following logging levels:
 | `ERROR` | Indicates error conditions that might still allow the application to continue running.                    |
 
 The Temporal SDK core normally uses `WARN` as its default logging level.
-
-**How to log from a Workflow**
 
 Send logs and errors to a logging service, so that when things go wrong, you can see what happened.
 

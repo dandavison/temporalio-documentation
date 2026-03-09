@@ -40,15 +40,11 @@ This page shows how to do the following:
 
 ## Schedule a Workflow {#schedule-a-workflow}
 
-**How to Schedule a Workflow Execution**
-
 Scheduling Workflows is a crucial aspect of any automation process, especially when dealing with time-sensitive tasks. By scheduling a Workflow, you can automate repetitive tasks, reduce the need for manual intervention, and ensure timely execution of your business processes
 
 Use any of the following action to help Schedule a Workflow Execution and take control over your automation process.
 
 ### Create a Scheduled Workflow {#create}
-
-**How to create a Scheduled Workflow**
 
 The create action enables you to create a new Schedule. When you create a new Schedule, a unique Schedule ID is generated, which you can use to reference the Schedule in other Schedule commands.
 
@@ -97,8 +93,6 @@ The Temporal Service doesn't guarantee when this removal will happen.
 
 ### Backfill a Scheduled Workflow {#backfill}
 
-**How to backfill a Scheduled Workflow**
-
 The backfill action executes Actions ahead of their specified time range. This command is useful when you need to execute a missed or delayed Action, or when you want to test the Workflow before its scheduled time.
 
 To Backfill a Scheduled Workflow Execution in Python, use the [backfill()](https://python.temporal.io/temporalio.client.ScheduleHandle.html#backfill) asynchronous
@@ -138,8 +132,6 @@ async def main():
 
 ### Delete a Scheduled Workflow {#delete}
 
-**How to delete a Scheduled Workflow**
-
 The delete action enables you to delete a Schedule. When you delete a Schedule, it does not affect any Workflows that were started by the Schedule.
 
 To delete a Scheduled Workflow Execution in Python, use the [delete()](https://python.temporal.io/temporalio.client.ScheduleHandle.html#delete) asynchronous method on the Schedule Handle.
@@ -162,8 +154,6 @@ async def main():
 ```
 
 ### Describe a Scheduled Workflow {#describe}
-
-**How to describe a Scheduled Workflow**
 
 The describe action shows the current Schedule configuration, including information about past, current, and future Workflow Runs. This command is helpful when you want to get a detailed view of the Schedule and its associated Workflow Runs.
 
@@ -192,8 +182,6 @@ async def main():
 
 ### List a Scheduled Workflow {#list}
 
-**How to list a Scheduled Workflow**
-
 The list action lists all the available Schedules. This command is useful when you want to view a list of all the Schedules and their respective Schedule IDs.
 
 To list all schedules, use the [list_schedules()](https://python.temporal.io/temporalio.client.Client.html#list_schedules) asynchronous method on the Client.
@@ -215,8 +203,6 @@ async def main() -> None:
 ```
 
 ### Pause a Scheduled Workflow {#pause}
-
-**How to pause a Scheduled Workflow**
 
 The pause action enables you to pause and unpause a Schedule. When you pause a Schedule, all the future Workflow Runs associated with the Schedule are temporarily stopped. This command is useful when you want to temporarily halt a Workflow due to maintenance or any other reason.
 
@@ -243,8 +229,6 @@ async def main():
 
 ### Trigger a Scheduled Workflow {#trigger}
 
-**How to trigger a Scheduled Workflow**
-
 The trigger action triggers an immediate action with a given Schedule. By default, this action is subject to the Overlap Policy of the Schedule. This command is helpful when you want to execute a Workflow outside of its scheduled time.
 
 To trigger a Scheduled Workflow Execution in Python, use the [trigger()](https://python.temporal.io/temporalio.client.ScheduleHandle.html#trigger) asynchronous method on the Schedule Handle.
@@ -268,8 +252,6 @@ async def main():
 ```
 
 ### Update a Scheduled Workflow {#update}
-
-**How to update a Scheduled Workflow**
 
 The update action enables you to update an existing Schedule. This command is useful when you need to modify the Schedule's configuration, such as changing the start time, end time, or interval.
 
@@ -295,8 +277,6 @@ The following example updates the Schedule to use a new argument.
 ```
 
 ## Temporal Cron Jobs {#temporal-cron-jobs}
-
-**How to use Temporal Cron Jobs**
 
 :::caution Cron support is not recommended
 
@@ -342,8 +322,6 @@ Temporal Workflow Schedule Cron strings follow this format:
 ```
 
 ## Start Delay {#start-delay}
-
-**How to use Start Delay**
 
 Use the `start_delay` to schedule a Workflow Execution at a specific one-time future point rather than on a recurring schedule.
 

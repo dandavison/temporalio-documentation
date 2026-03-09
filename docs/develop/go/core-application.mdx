@@ -75,8 +75,6 @@ The Temporal CLI is available on macOS, Windows, and Linux.
 
 ### macOS
 
-**How to install the Temporal CLI on macOS**
-
 Choose one of the following install methods to install the Temporal CLI on macOS:
 
 **Install the Temporal CLI with Homebrew**
@@ -98,8 +96,6 @@ brew install temporal
 
 ### Linux
 
-**How to install the Temporal CLI on Linux**
-
 Choose one of the following install methods to install the Temporal CLI on Linux:
 
 **Install the Temporal CLI with Homebrew**
@@ -120,8 +116,6 @@ brew install temporal
 3. Add the `temporal` binary to your PATH.
 
 ### Windows
-
-**How to install the Temporal CLI on Windows**
 
 Follow these instructions to install the Temporal CLI on Windows:
 
@@ -1598,8 +1592,6 @@ w.RegisterActivityWithOptions(a.YourActivityDefinition, registerOptions)
 
 ## Set a Dynamic Workflow {#set-a-dynamic-workflow}
 
-**How to set a Dynamic Workflow using the Temporal Go SDK**
-
 A Dynamic Workflow in Temporal is a Workflow that is invoked dynamically at runtime if no other Workflow with the same name is registered.
 A Workflow can be registered as dynamic by using `worker.RegisterDynamicWorkflow()`.
 You must register the Workflow with the Worker before it can be invoked.
@@ -1634,8 +1626,6 @@ func DynamicWorkflow(ctx workflow.Context, args converter.EncodedValues) (string
 ```
 
 ## Set a Dynamic Activity {#set-a-dynamic-activity}
-
-**How to set a Dynamic Activity using the Temporal Go SDK**
 
 A Dynamic Activity in Temporal is an Activity that is invoked dynamically at runtime if no other Activity with the same name is registered.
 An Activity can be registered as dynamic by using `worker.RegisterDynamicActivity()`.

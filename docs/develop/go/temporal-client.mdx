@@ -546,8 +546,6 @@ apiKeyProvider.APIKey = myKeyUpdated
 
 ## Start Workflow Execution {#start-workflow-execution}
 
-**How to start a Workflow Execution using the Go SDK**
-
 [Workflow Execution](/workflow-execution) semantics rely on several parameters—that is, to start a Workflow Execution
 you must supply a Task Queue that will be used for the Tasks (one that a Worker is polling), the Workflow Type,
 language-specific contextual data, and Workflow Function parameters.
@@ -620,8 +618,6 @@ workflowRun, err := c.ExecuteWorkflow(context.Background(), workflowOptions, "Yo
 
 ### Set Workflow Task Queue {#set-task-queue}
 
-**How to set a Workflow's Task Queue using the Go SDK**
-
 In most SDKs, the only Workflow Option that must be set is the name of the [Task Queue](/task-queue).
 
 For any code to execute, a Worker Process must be running that contains a Worker Entity that is polling the same Task
@@ -652,8 +648,6 @@ application load. For more information, refer to
 [Worker Versioning](https://docs.temporal.io/worker-versioning).
 
 ### Set custom Workflow Id {#workflow-id}
-
-**How to set a custom Workflow Id using the Go SDK**
 
 Although it is not required, we recommend providing your own
 [Workflow Id](/workflow-execution/workflowid-runid#workflow-id) that maps to a business process or business entity
@@ -903,8 +897,6 @@ if err != nil {
 
 #### SearchAttributes
 
-**How to set Workflow Execution Search Attributes in Go**
-
 - Type: `map[string]interface{}`
 - Default: Empty.
 
@@ -933,8 +925,6 @@ if err != nil {
 ```
 
 ### Get Workflow results {#get-workflow-results}
-
-**How to get the results of a Workflow Execution using the Go SDK**
 
 If the call to start a Workflow Execution is successful, you will gain access to the Workflow Execution's Run Id.
 

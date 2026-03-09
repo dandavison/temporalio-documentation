@@ -32,8 +32,6 @@ This page shows how to do the following:
 
 ## Develop a Workflow {#develop-workflow}
 
-**How to develop a basic Workflow using the Temporal .NET SDK**
-
 Workflows are the fundamental unit of a Temporal Application, and it all starts with the development of a [Workflow Definition](/workflow-definition).
 
 In the Temporal .NET SDK programming model, Workflows are defined as classes.
@@ -172,8 +170,6 @@ dotnet_diagnostic.VSTHRD105.severity = none
 
 ### Customize Workflow Type {#workflow-type}
 
-**How to customize your Workflow Type name using the Temporal .NET SDK**
-
 Workflows have a Type that are referred to as the Workflow name.
 
 The following examples demonstrate how to set a custom name for your Workflow Type.
@@ -197,8 +193,6 @@ public class MyWorkflow
 ```
 
 ## Develop an Activity {#develop-activity}
-
-**How to develop a basic Activity using the Temporal .NET SDK**
 
 One of the primary things that Workflows do is orchestrate the execution of Activities.
 An Activity is a normal method execution that's intended to execute a single, well-defined action (either short or long-running), such as querying a database, calling a third-party API, or transcoding a media file.
@@ -243,8 +237,6 @@ Technically this can be multiple parameters, but Temporal strongly encourages a 
 
 ## Start Activity Execution {#activity-execution}
 
-**How to start an Activity Execution using the Temporal .NET SDK**
-
 Calls to spawn [Activity Executions](/activity-execution) are written within a [Workflow Definition](/workflow-definition).
 The call to spawn an Activity Execution generates the [ScheduleActivityTask](/references/commands#scheduleactivitytask) Command.
 This results in the set of three [Activity Task](/tasks#activity-task) related Events ([ActivityTaskScheduled](/references/events#activitytaskscheduled), [ActivityTaskStarted](/references/events#activitytaskstarted), and ActivityTask[Closed])in your Workflow Execution Event History.
@@ -283,13 +275,9 @@ These values are set in the Activity Options.
 
 ### Get Activity Execution results {#get-activity-results}
 
-**How to get the results of an Activity Execution using the Temporal .NET SDK**
-
 The Activity result is the returned in the task from the `ExecuteActivityAsync` call.
 
 ## Run Worker Process
-
-**How to create and run a Worker Process using the Temporal .NET SDK**
 
 The [Worker Process](/workers#worker-process) is where Workflow Functions and Activity Functions are executed.
 
@@ -378,8 +366,6 @@ await host.RunAsync();
 
 ## Set a Dynamic Workflow {#set-a-dynamic-workflow}
 
-**How to set a Dynamic Workflow using the Temporal .NET SDK**
-
 A Dynamic Workflow in Temporal is a Workflow that is invoked dynamically at runtime if no other Workflow with the same name is registered.
 A Workflow can be made dynamic by setting `Dynamic` as `true` on the `[Workflow]` attribute.
 You must register the Workflow with the Worker before it can be invoked.
@@ -405,8 +391,6 @@ public class DynamicWorkflow
 ```
 
 ## Set a Dynamic Activity {#set-a-dynamic-activity}
-
-**How to set a Dynamic Activity using the Temporal .NET SDK**
 
 A Dynamic Activity in Temporal is an Activity that is invoked dynamically at runtime if no other Activity with the same name is registered.
 An Activity can be made dynamic by setting `Dynamic` as `true` on the `[Activity]` attribute.
