@@ -308,13 +308,13 @@ top-level [Standalone Activity](/standalone-activity) instead of an Activity sch
 
 - To target a Standalone Activity, identify the Activity by Activity ID.
 - If the Activity ID has multiple runs, use the Activity Run ID to target one run.
-- Do not provide a Workflow ID when you are targeting a Standalone Activity.
 - These commands operate on one Standalone Activity Execution at a time.
+- Do not provide a Workflow ID when you are targeting a Standalone Activity.
 - Workflow Run Timeout and Workflow Execution Timeout don't apply because a Standalone Activity is not part of a
   Workflow Execution.
-- Standalone Activities still use Activity timeouts: Schedule-To-Close, Schedule-To-Start, Start-To-Close, and
+- Standalone Activities use the same timeouts as Workflow Activities: Schedule-To-Close, Schedule-To-Start, Start-To-Close, and
   Heartbeat.
-- Schedule-To-Close is the overall Activity Execution deadline. It keeps running while the Activity is Paused.
+- Schedule-To-Close is the overall Activity Execution timeout. It keeps running while the Activity is Paused.
 - Start-To-Close and Heartbeat timeouts apply only while a Worker is running an attempt.
 - If the Activity has a Start Delay, the first dispatch can't happen before `ScheduleTime + StartDelay`.
 - Start Delay also affects the Schedule-To-Close and Schedule-To-Start deadlines for the first dispatch.
